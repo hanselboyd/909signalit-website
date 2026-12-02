@@ -1,6 +1,6 @@
 ﻿import { Resend } from "resend";
 
-const notifyEmail = process.env.LEAD_NOTIFY_EMAIL || "support@909signalit.com";
+const notifyEmail = process.env.LEAD_NOTIFY_EMAIL || "concierge@thurstonhans.com";
 const fromEmail = process.env.FROM_EMAIL;
 const resendApiKey = process.env.RESEND_API_KEY;
 
@@ -30,8 +30,8 @@ export async function sendLeadNotification(lead) {
   }
 
   const resend = new Resend(resendApiKey);
-  const crmUrl = `https://909signalit.com/desk/leads/${lead.id}`;
-  const subject = `New 909 Signal IT Lead: ${lead.serviceRequested}`;
+  const crmUrl = `${(process.env.PUBLIC_SITE_URL || "https://desk.thurstonhans.com").replace(/\/$/, "")}/desk/leads/${lead.id}`;
+  const subject = `New Thurston Hans Lead: ${lead.serviceRequested}`;
   const text = [
     `Name: ${clean(lead.name)}`,
     `Phone: ${clean(lead.phone)}`,
@@ -52,7 +52,7 @@ export async function sendLeadNotification(lead) {
   ].join("\n");
 
   const html = `
-    <h1>New 909 Signal IT Lead</h1>
+    <h1>New Thurston Hans Lead</h1>
     <p><strong>Service requested:</strong> ${htmlEscape(lead.serviceRequested)}</p>
     <ul>
       <li><strong>Name:</strong> ${htmlEscape(lead.name)}</li>
@@ -69,7 +69,7 @@ export async function sendLeadNotification(lead) {
     <p>${htmlEscape(lead.message).replaceAll("\n", "<br>")}</p>
     <p><strong>Notes:</strong></p>
     <p>${htmlEscape(lead.notes).replaceAll("\n", "<br>")}</p>
-    <p><a href="${crmUrl}">Open lead in 909 Signal Desk</a></p>
+    <p><a href="${crmUrl}">Open lead in Thurston Hans Service Desk</a></p>
   `;
 
   return resend.emails.send({
@@ -87,23 +87,23 @@ export async function sendLeadCustomerAcknowledgement(lead) {
   }
 
   const resend = new Resend(resendApiKey);
-  const subject = "909 Signal IT received your request";
+  const subject = "Thurston Hans received your request";
   const text = [
     `Hi ${clean(lead.name)},`,
     "",
-    "Thanks - your request was received. 909 Signal IT will review the issue and follow up as soon as possible.",
+    "Thanks - your request was received. Thurston Hans will review the issue and follow up as soon as possible.",
     "",
-    "If anything changes or the issue becomes urgent, call or text 909-319-1149.",
+    "If anything changes or the issue becomes urgent, call or text 501-564-4267.",
     "",
-    "909 Signal IT",
-    "support@909signalit.com"
+    "Thurston Hans",
+    "concierge@thurstonhans.com"
   ].join("\n");
 
   const html = `
     <p>Hi ${htmlEscape(lead.name)},</p>
-    <p>Thanks - your request was received. 909 Signal IT will review the issue and follow up as soon as possible.</p>
-    <p>If anything changes or the issue becomes urgent, call or text <a href="tel:+19093191149">909-319-1149</a>.</p>
-    <p>909 Signal IT<br><a href="mailto:support@909signalit.com">support@909signalit.com</a></p>
+    <p>Thanks - your request was received. Thurston Hans will review the issue and follow up as soon as possible.</p>
+    <p>If anything changes or the issue becomes urgent, call or text <a href="tel:+15015644267">501-564-4267</a>.</p>
+    <p>Thurston Hans<br><a href="mailto:concierge@thurstonhans.com">concierge@thurstonhans.com</a></p>
   `;
 
   return resend.emails.send({
@@ -122,30 +122,30 @@ export async function sendRemoteAssistLinkEmail(session, sessionLink) {
 
   const resend = new Resend(resendApiKey);
   const customerName = clean(session.clientName);
-  const subject = "Your 909 Signal IT Remote Assist Link";
+  const subject = "Your Thurston Hans Remote Assist Link";
   const text = [
     `Hi ${customerName},`,
     "",
-    "Please open this secure 909 Signal IT Remote Assist link when you are ready:",
+    "Please open this secure Thurston Hans Remote Assist link when you are ready:",
     sessionLink,
     "",
     "Before sharing your screen, please close passwords, banking pages, medical records, private documents, or anything else you do not want visible.",
     "You can stop sharing at any time.",
     "",
-    "If you need help, call or text 909-319-1149.",
+    "If you need help, call or text 501-564-4267.",
     "",
-    "909 Signal IT",
-    "support@909signalit.com"
+    "Thurston Hans",
+    "concierge@thurstonhans.com"
   ].join("\n");
 
   const html = `
     <p>Hi ${htmlEscape(customerName)},</p>
-    <p>Please open this secure 909 Signal IT Remote Assist link when you are ready:</p>
+    <p>Please open this secure Thurston Hans Remote Assist link when you are ready:</p>
     <p><a href="${htmlEscape(sessionLink)}">${htmlEscape(sessionLink)}</a></p>
     <p>Before sharing your screen, please close passwords, banking pages, medical records, private documents, or anything else you do not want visible.</p>
     <p>You can stop sharing at any time.</p>
-    <p>If you need help, call or text <a href="tel:+19093191149">909-319-1149</a>.</p>
-    <p>909 Signal IT<br><a href="mailto:support@909signalit.com">support@909signalit.com</a></p>
+    <p>If you need help, call or text <a href="tel:+15015644267">501-564-4267</a>.</p>
+    <p>Thurston Hans<br><a href="mailto:concierge@thurstonhans.com">concierge@thurstonhans.com</a></p>
   `;
 
   return resend.emails.send({
@@ -154,7 +154,7 @@ export async function sendRemoteAssistLinkEmail(session, sessionLink) {
     subject,
     text,
     html,
-    replyTo: "support@909signalit.com"
+    replyTo: "concierge@thurstonhans.com"
   });
 }
 
@@ -165,7 +165,7 @@ export async function sendRemoteAssistCloseoutEmail(closeout) {
 
   const resend = new Resend(resendApiKey);
   const customerName = clean(closeout.customerName);
-  const subject = "909 Signal IT Remote Support Summary";
+  const subject = "Thurston Hans Remote Support Summary";
   const paymentSection = closeout.paymentLink
     ? ["", "Invoice/payment link:", closeout.paymentLink]
     : closeout.invoiceNumber
@@ -180,7 +180,7 @@ export async function sendRemoteAssistCloseoutEmail(closeout) {
   const text = [
     `Hi ${customerName},`,
     "",
-    "Thank you for choosing 909 Signal IT. Here is a summary of your remote support session.",
+    "Thank you for choosing Thurston Hans. Here is a summary of your remote support session.",
     "",
     `Issue worked on: ${clean(closeout.issueWorkedOn)}`,
     `Actions taken: ${clean(closeout.actionsTaken)}`,
@@ -190,15 +190,15 @@ export async function sendRemoteAssistCloseoutEmail(closeout) {
     ...paymentSection,
     ...reviewSection,
     "",
-    "If you have questions or the issue comes back, call or text 909-319-1149.",
+    "If you have questions or the issue comes back, call or text 501-564-4267.",
     "",
-    "909 Signal IT",
-    "support@909signalit.com"
+    "Thurston Hans",
+    "concierge@thurstonhans.com"
   ].join("\n");
 
   const html = `
     <p>Hi ${htmlEscape(customerName)},</p>
-    <p>Thank you for choosing 909 Signal IT. Here is a summary of your remote support session.</p>
+    <p>Thank you for choosing Thurston Hans. Here is a summary of your remote support session.</p>
     <ul>
       <li><strong>Issue worked on:</strong> ${htmlEscape(closeout.issueWorkedOn)}</li>
       <li><strong>Actions taken:</strong> ${htmlEscape(closeout.actionsTaken)}</li>
@@ -210,8 +210,8 @@ export async function sendRemoteAssistCloseoutEmail(closeout) {
     ${!closeout.paymentLink && closeout.invoiceNumber ? `<p><strong>Invoice:</strong> ${htmlEscape(closeout.invoiceNumber)}</p>` : ""}
     ${closeout.reviewRequested && reviewUrl ? `<p>If the service helped, an honest review would help nearby customers find reliable local IT support.</p><p><a href="${htmlEscape(reviewUrl)}">Leave an honest review</a></p>` : ""}
     ${closeout.reviewRequested && !reviewUrl ? `<p>A review request has been started. Thank you for helping other local customers find reliable IT support.</p>` : ""}
-    <p>If you have questions or the issue comes back, call or text <a href="tel:+19093191149">909-319-1149</a>.</p>
-    <p>909 Signal IT<br><a href="mailto:support@909signalit.com">support@909signalit.com</a></p>
+    <p>If you have questions or the issue comes back, call or text <a href="tel:+15015644267">501-564-4267</a>.</p>
+    <p>Thurston Hans<br><a href="mailto:concierge@thurstonhans.com">concierge@thurstonhans.com</a></p>
   `;
 
   return resend.emails.send({
@@ -220,7 +220,7 @@ export async function sendRemoteAssistCloseoutEmail(closeout) {
     subject,
     text,
     html,
-    replyTo: "support@909signalit.com"
+    replyTo: "concierge@thurstonhans.com"
   });
 }
 
@@ -232,28 +232,28 @@ export async function sendReviewRequestEmail(reviewRequest) {
   const resend = new Resend(resendApiKey);
   const customerName = clean(reviewRequest.customerName);
   const reviewUrl = reviewRequest.googleReviewUrl || "";
-  const subject = "How was your 909 Signal IT service?";
+  const subject = "How was your Thurston Hans service?";
   const linkText = reviewUrl
     ? ["", "You can leave a review here:", reviewUrl]
-    : ["", "Please contact support@909signalit.com if there is anything else we can help with."];
+    : ["", "Please contact concierge@thurstonhans.com if there is anything else we can help with."];
   const text = [
     `Hi ${customerName},`,
     "",
-    "Thank you for choosing 909 Signal IT.",
+    "Thank you for choosing Thurston Hans.",
     "If the service helped, an honest review would help nearby customers find reliable local IT support.",
     ...linkText,
     "",
-    "909 Signal IT",
-    "909-319-1149",
-    "support@909signalit.com"
+    "Thurston Hans",
+    "501-564-4267",
+    "concierge@thurstonhans.com"
   ].join("\n");
 
   const html = `
     <p>Hi ${htmlEscape(customerName)},</p>
-    <p>Thank you for choosing 909 Signal IT.</p>
+    <p>Thank you for choosing Thurston Hans.</p>
     <p>If the service helped, an honest review would help nearby customers find reliable local IT support.</p>
-    ${reviewUrl ? `<p><a href="${htmlEscape(reviewUrl)}">Leave an honest review</a></p>` : `<p>Please contact <a href="mailto:support@909signalit.com">support@909signalit.com</a> if there is anything else we can help with.</p>`}
-    <p>909 Signal IT<br><a href="tel:+19093191149">909-319-1149</a><br><a href="mailto:support@909signalit.com">support@909signalit.com</a></p>
+    ${reviewUrl ? `<p><a href="${htmlEscape(reviewUrl)}">Leave an honest review</a></p>` : `<p>Please contact <a href="mailto:concierge@thurstonhans.com">concierge@thurstonhans.com</a> if there is anything else we can help with.</p>`}
+    <p>Thurston Hans<br><a href="tel:+15015644267">501-564-4267</a><br><a href="mailto:concierge@thurstonhans.com">concierge@thurstonhans.com</a></p>
   `;
 
   return resend.emails.send({
@@ -262,6 +262,6 @@ export async function sendReviewRequestEmail(reviewRequest) {
     subject,
     text,
     html,
-    replyTo: "support@909signalit.com"
+    replyTo: "concierge@thurstonhans.com"
   });
 }
