@@ -1,4 +1,5 @@
 ﻿import express from "express";
+import { registerThurstonIntake } from "./src/server/thurston-intake.js";
 import session from "express-session";
 import { PrismaClient } from "@prisma/client";
 import Stripe from "stripe";
@@ -106,6 +107,7 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async
 });
 
 app.use(express.json());
+registerThurstonIntake(app, prisma);
 const sessionMiddleware = session({
   name: "signal_desk",
   secret: process.env.SESSION_SECRET || "dev-only-change-me",
@@ -441,7 +443,7 @@ function layout(title, body) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${esc(title)} | 909 Signal Desk</title>
+  <title>${esc(title)} | Thurston Hans Service Desk</title>
   <style>
     :root { --navy:#071d3c; --blue:#1268f3; --green:#35b51f; --gray:#f3f6fa; --border:#dbe4ef; --text:#172234; }
     * { box-sizing: border-box; }
@@ -485,7 +487,7 @@ function layout(title, body) {
 </head>
 <body>
   <header>
-    <a class="brand" href="/desk">909 <span>Signal</span> Desk</a>
+    <a class="brand" href="/desk">Thurston <span>Hans</span> Service Desk</a>
     <nav>
       <a href="/desk">Dashboard</a>
       <a href="/desk/leads">Leads</a>
@@ -2280,7 +2282,7 @@ app.post("/api/leads", async (request, response) => {
     const pageContext = String(body.pageContext || "").trim();
     const remoteSupportAcceptable = String(body.remoteSupportAcceptable || "").trim();
     const notes = [
-      "Website lead received. Review and follow up from Signal Desk.",
+      "Website lead received. Review and follow up from Thurston Hans Service Desk.",
       pageContext ? `Page/source context: ${pageContext}` : "",
       remoteSupportAcceptable ? `Remote support acceptable: ${remoteSupportAcceptable}` : "",
       body.notes?.trim() || ""
@@ -2310,10 +2312,10 @@ app.post("/api/leads", async (request, response) => {
       console.error("Lead customer acknowledgement email failed:", error?.message || error);
     });
 
-    response.json({ ok: true, message: "Thanks - your request was received. 909 Signal IT will review the issue and follow up as soon as possible." });
+    response.json({ ok: true, message: "Thanks - your request was received. Thurston Hans will review the issue and follow up as soon as possible." });
   } catch (error) {
     console.error(error);
-    response.status(500).json({ ok: false, message: "The request could not be saved. Please call or text 909-319-1149." });
+    response.status(500).json({ ok: false, message: "The request could not be saved. Please call 501-564-4267." });
   }
 });
 
@@ -2363,7 +2365,7 @@ app.get("/remote/live/:sessionCode", async (request, response) => {
 });
 
 app.get("/desk/login", (request, response) => {
-  response.send(layout("Login", `<section class="card"><h1>909 Signal Desk Login</h1>${!adminConfigured() ? `<p class="danger">Admin environment variables are not fully configured.</p>` : ""}</section>
+  response.send(layout("Login", `<section class="card"><h1>Thurston Hans Service Desk Login</h1>${!adminConfigured() ? `<p class="danger">Admin environment variables are not fully configured.</p>` : ""}</section>
     <form method="post" action="/desk/login">
       <label>Username <input name="username" autocomplete="username" required></label>
       <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
@@ -2831,7 +2833,7 @@ app.post("/desk/remote-sessions/:id/ticket", requireAuth, async (request, respon
   const completion = remoteSessionCompletionData(session);
   const ticket = await prisma.ticket.create({
     data: {
-      ticketNumber: `909-${Date.now()}`,
+      ticketNumber: `TH-${Date.now()}`,
       customerId: session.customerId,
       leadId: session.leadId,
       title: "Remote IT Support",
@@ -2890,7 +2892,7 @@ app.post("/desk/remote-sessions/:id/invoice", requireAuth, async (request, respo
   if (!ticket) {
     ticket = await prisma.ticket.create({
       data: {
-        ticketNumber: `909-${Date.now()}`,
+        ticketNumber: `TH-${Date.now()}`,
         customerId: session.customerId,
         leadId: session.leadId,
         title: "Remote IT Support",
@@ -3396,7 +3398,7 @@ app.post("/desk/leads/:id/customer", requireAuth, async (request, response) => {
 app.post("/desk/leads/:id/ticket", requireAuth, async (request, response) => {
   const lead = await prisma.lead.findUnique({ where: { id: Number(request.params.id) } });
   if (!lead) return response.redirect("/desk/leads");
-  const ticket = await prisma.ticket.create({ data: { ticketNumber: `909-${Date.now()}`, leadId: lead.id, title: lead.serviceRequested, serviceType: lead.serviceRequested, issue: lead.message, status: "New" } });
+  const ticket = await prisma.ticket.create({ data: { ticketNumber: `TH-${Date.now()}`, leadId: lead.id, title: lead.serviceRequested, serviceType: lead.serviceRequested, issue: lead.message, status: "New" } });
   response.redirect(`/desk/tickets/${ticket.id}`);
 });
 
@@ -3494,7 +3496,7 @@ app.post("/desk/tickets/new", requireAuth, async (request, response) => {
   const customerId = Number(request.body.customerId);
   const customer = Number.isInteger(customerId) && customerId > 0 ? await prisma.customer.findUnique({ where: { id: customerId } }) : null;
   const data = {
-    ticketNumber: `909-${Date.now()}`,
+    ticketNumber: `TH-${Date.now()}`,
     customerId: customer?.id || null,
     title: String(request.body.title || "").trim(),
     serviceType: request.body.serviceType || null,
