@@ -1,5 +1,28 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
+// Dedicated notification credential. Never log provider payloads or customer data.
+export async function notifyThurstonConsultation(data, leadId) {
+  const key = process.env.TH_NOTIFICATION_RESEND_KEY?.trim();
+  if (!key) return 'resend-not-configured';
+  const body = {
+    from: 'Thurston Hans <concierge@thurstonhans.com>',
+    to: ['hanselboyd@gmail.com'],
+    reply_to: data.email,
+    subject: 'Thurston Hans consultation — '+data.serviceType,
+    text: ['New consultation enquiry — Thurston Hans','CRM reference: '+leadId,'Name: '+data.fullName,'Email: '+data.email,'Phone: '+(data.phone||'Not provided'),'Area: '+(data.locality||'Not provided'),'Service: '+data.serviceType,'Details:',data.details,'Website enquiry only; no appointment is confirmed.'].join('\n')
+  };
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(5000),
+      headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','User-Agent':'ThurstonHans-Railway/1.0','Idempotency-Key':'th-railway-consultation/'+data.requestId},
+      body:JSON.stringify(body)
+    });
+    if (!response.ok) return 'resend-http-'+response.status;
+    const receipt=await response.json();
+    return typeof receipt?.id==='string' && receipt.id?'resend-accepted':'resend-invalid-response';
+  } catch { return 'resend-fetch-failed'; }
+}
+
 export function registerThurstonIntake(app,prisma) {
   const services = new Set(['PC or Mac service','Rural property connectivity','Home network / Wi-Fi','Small-business IT','Fine art & printing services','Marketing & brand services','Book publishing & author services','Other technology enquiry','Microsoft 365 / email support','Remote IT support','POS / retail technology','SignalScan PC health check','Malware / security review','Backup / data recovery assessment']);
   const areas = new Set(['','Lonsdale','Hot Springs','Hot Springs Village','Benton','Bryant','Other / nearby']);
@@ -33,6 +56,11 @@ export function registerThurstonIntake(app,prisma) {
         return {ok:true,created:true,leadId:lead.id};
       },{timeout:7000});
       if(result.conflict) return res.status(409).json({ok:false});
+      // Opt-in for the new website transport; legacy clients retain their existing behavior.
+      if (b.notificationViaRailway===true) {
+        result.notification=result.created?await notifyThurstonConsultation(data,result.leadId):'duplicate-not-repeated';
+        if (result.created && result.notification!=='resend-accepted') console.warn('Thurston Hans notification failed: '+result.notification);
+      }
       return res.status(result.created?201:200).json(result);
     } catch {
       console.error('Thurston Hans intake persistence failed');
