@@ -1,4 +1,5 @@
 ﻿import express from "express";
+import { registerThurstonIntake } from "./src/server/thurston-intake.js";
 import session from "express-session";
 import { PrismaClient } from "@prisma/client";
 import Stripe from "stripe";
@@ -106,6 +107,7 @@ app.post("/api/stripe/webhook", express.raw({ type: "application/json" }), async
 });
 
 app.use(express.json());
+registerThurstonIntake(app, prisma);
 const sessionMiddleware = session({
   name: "signal_desk",
   secret: process.env.SESSION_SECRET || "dev-only-change-me",
