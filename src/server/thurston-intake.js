@@ -25,7 +25,7 @@ export async function notifyThurstonConsultation(data, leadId) {
 
 export function registerThurstonIntake(app,prisma) {
   const services = new Set(['PC or Mac service','Rural property connectivity','Home network / Wi-Fi','Small-business IT','Fine art & printing services','Marketing & brand services','Book publishing & author services','Other technology enquiry','Microsoft 365 / email support','Remote IT support','POS / retail technology','SignalScan PC health check','Malware / security review','Backup / data recovery assessment']);
-  const areas = new Set(['','Lonsdale','Hot Springs','Hot Springs Village','Benton','Bryant','Other / nearby']);
+  const areas = new Set(['','Lonsdale','Hot Springs','Hot Springs Village','Lake Hamilton','Benton','Bryant','Other / nearby']);
   const digest = value => createHash('sha256').update(value).digest();
   const path = '/api/integrations/thurston-hans/consultations';
   app.post(path, async (req,res) => {
